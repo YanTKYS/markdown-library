@@ -129,6 +129,7 @@ Markdown エディタの操作、カテゴリ・タグ（`data/tags.json`）の�
 /
 ├─ index.html          画面（一覧・検索・詳細表示）
 ├─ editor.html         Markdown エディタ（作成・編集支援）
+├─ CHANGELOG.md        変更履歴（主な変更を PR・日付単位で記録）
 ├─ web.config          IIS 用の MIME 設定（.md / .json）と既定ドキュメント
 ├─ .nojekyll           GitHub Pages で Jekyll 処理を無効にするための空ファイル
 ├─ entries/            エントリ本体（Markdown）。原本
@@ -172,6 +173,8 @@ Markdown エディタの操作、カテゴリ・タグ（`data/tags.json`）の�
 - `entry-parser.js`・`markdown.js`・`clipboard.js` は一覧画面とエディタの共通部品です。
   変更後は両方の画面で確認してください。
 - 既存エントリのデータ形式（front matter ＋ 本文）と、`manifest.json`・`tags.json` の形式は変えません。
+- 画面・エディタ・データ形式・配信方法・デザインなどの主な変更は、[変更履歴（CHANGELOG.md）](CHANGELOG.md) に追記します。
+  過去の経緯（名称変更の `prompts/` → `entries/` など）もそちらを参照してください。
 
 ## 動作確認
 
