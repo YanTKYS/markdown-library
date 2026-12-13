@@ -139,16 +139,19 @@ Markdown エディタの操作、カテゴリ・タグ（`data/tags.json`）の�
 ├─ css/
 │  ├─ style.css        画面共通スタイル（デザイントークン・部品・一覧・詳細）
 │  ├─ editor.css       エディタ専用スタイル
+│  ├─ miikagan.css     ミーカガン（検証適用・Issue #16）。index.html だけが読み込む。文字拡大・高コントラスト
 │  └─ assets/          配信用のデザイントークン（tokens.css）と見出し模様（thread-pattern.svg）
 ├─ js/
 │  ├─ entry-parser.js  エントリの解析・生成（EntryParser。app.js・editor.js 共通）
 │  ├─ markdown.js      本文の Markdown 表示（MiniMarkdown。app.js・editor.js 共通）
 │  ├─ clipboard.js     クリップボードへのコピー（CopyHelper。app.js・editor.js 共通）
 │  ├─ app.js           一覧・検索・詳細表示
+│  ├─ view-settings.js 表示の調整（文字拡大・高コントラストの切替。index.html のみ。保存しない）
 │  └─ editor.js        Markdown エディタの動作
 ├─ docs/
 │  ├─ entry-guide.md   エントリ作成・管理ガイド
-│  └─ issue-10/        デザイン適用時（Issue #10）の画面確認用スクリーンショット（1280px・375px）
+│  ├─ issue-10/        デザイン適用時（Issue #10）の画面確認用スクリーンショット（1280px・375px）
+│  └─ issue-16/        ミーカガン検証適用（Issue #16）の適用前後スクリーンショット（4状態 × 1280px・375px）
 └─ .agents/skills/okinawa-thread-ui/   導入したデザイン Skill（出典・規則・パターン）
 ```
 

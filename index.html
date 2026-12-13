@@ -6,6 +6,8 @@
 <title>Markdown Library</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%2319283f%27/%3E%3Cpath d=%27M4 5h8M4 8h8M4 11h5%27 stroke=%27%23fff%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/miikagan.css">
+<script src="js/view-settings.js"></script>
 </head>
 <body>
 
@@ -15,7 +17,14 @@
       <h1 class="site-title">Markdown Library</h1>
       <p class="site-lead">業務で再利用できるMarkdown形式のナレッジを共有しています。</p>
     </div>
-    <a class="button button-primary" href="editor.html">＋ Markdownを追加</a>
+    <div class="site-tools">
+      <div class="view-settings" role="group" aria-labelledby="view-settings-label">
+        <span id="view-settings-label" class="view-settings-label">表示の調整</span>
+        <button type="button" class="view-toggle" data-view-toggle="text" aria-pressed="false">文字拡大</button>
+        <button type="button" class="view-toggle" data-view-toggle="contrast" aria-pressed="false">高コントラスト</button>
+      </div>
+      <a class="button button-primary" href="editor.html">＋ Markdownを追加</a>
+    </div>
     <span class="hero-pattern" aria-hidden="true"></span>
   </div>
 </header>
