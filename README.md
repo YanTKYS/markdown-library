@@ -140,6 +140,7 @@ Markdown エディタの操作、カテゴリ・タグ（`data/tags.json`）の�
 │  ├─ style.css        画面共通スタイル（デザイントークン・部品・一覧・詳細）
 │  ├─ editor.css       エディタ専用スタイル
 │  ├─ miikagan.css     ミーカガン（検証適用・Issue #16）。index.html だけが読み込む。文字拡大・高コントラスト
+│  ├─ umibudo.css      海ぶどうの房（検証適用・Issue #18）。index.html だけが読み込む。検索条件の房・器・粒
 │  └─ assets/          配信用のデザイントークン（tokens.css）と見出し模様（thread-pattern.svg）
 ├─ js/
 │  ├─ entry-parser.js  エントリの解析・生成（EntryParser。app.js・editor.js 共通）
@@ -151,7 +152,8 @@ Markdown エディタの操作、カテゴリ・タグ（`data/tags.json`）の�
 ├─ docs/
 │  ├─ entry-guide.md   エントリ作成・管理ガイド
 │  ├─ issue-10/        デザイン適用時（Issue #10）の画面確認用スクリーンショット（1280px・375px）
-│  └─ issue-16/        ミーカガン検証適用（Issue #16）の適用前後スクリーンショット（4状態 × 1280px・375px）
+│  ├─ issue-16/        ミーカガン検証適用（Issue #16）の適用前後スクリーンショット（4状態 × 1280px・375px）
+│  └─ issue-18/        海ぶどうの房検証適用（Issue #18）の適用前後スクリーンショット（1280px・375px）
 └─ .agents/skills/okinawa-thread-ui/   導入したデザイン Skill（出典・規則・パターン）
 ```
 

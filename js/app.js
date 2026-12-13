@@ -149,33 +149,87 @@
     }
   }
 
-  function renderActiveFilters() {
-    if (!hasActiveFilter()) {
-      el.activeFilters.hidden = true;
-      el.activeFilters.innerHTML = '';
-      return;
-    }
+  // ---------------------------------------------------------------
+  // 房と器（海ぶどうの房）
+  // 房：キーワード・カテゴリ・タグを開閉できるまとまりにする。閉じても見出しに要約を残す。
+  // 器：選んだ条件を「項目名＋値」の粒として集める。粒の本体で房を開いて選び直し、×で1つだけ外す。
+  // 粒は state から毎回描き直すので、元の選択欄・器・検索結果は常に同じ状態を指す。
+  // ---------------------------------------------------------------
+  var KIND_NAMES = { query: 'キーワード', category: 'カテゴリ', tag: 'タグ' };
 
-    var html = '<span class="active-label">絞り込み中</span>';
-    if (state.query.trim() !== '') {
-      html += '<button type="button" class="active-item" data-clear="query">キーワード: ' +
-        esc(state.query.trim()) + '<span class="active-x" aria-hidden="true">×</span>' +
-        '<span class="sr-only">を解除</span></button>';
-    }
-    if (state.category !== '') {
-      html += '<button type="button" class="active-item" data-clear="category">カテゴリ: ' +
-        esc(state.category) + '<span class="active-x" aria-hidden="true">×</span>' +
-        '<span class="sr-only">を解除</span></button>';
-    }
+  // 器に入れる粒を、画面と同じ順（キーワード → カテゴリ → タグ）で返す。
+  function activeGrains() {
+    var grains = [];
+    if (state.query.trim() !== '') grains.push({ kind: 'query', value: state.query.trim() });
+    if (state.category !== '') grains.push({ kind: 'category', value: state.category });
     state.selectedTags.forEach(function (tag) {
-      html += '<button type="button" class="active-item" data-clear="tag" data-tag="' + esc(tag) +
-        '">#' + esc(tag) + '<span class="active-x" aria-hidden="true">×</span>' +
-        '<span class="sr-only">を解除</span></button>';
+      grains.push({ kind: 'tag', value: tag });
     });
-    html += '<button type="button" class="active-reset" data-clear="all">すべて解除</button>';
+    return grains;
+  }
 
-    el.activeFilters.innerHTML = html;
-    el.activeFilters.hidden = false;
+  function grainText(grain) {
+    return grain.kind === 'tag' ? '#' + grain.value : grain.value;
+  }
+
+  function renderVessel() {
+    var grains = activeGrains();
+
+    el.grains.innerHTML = grains.map(function (grain) {
+      var name = KIND_NAMES[grain.kind];
+      var tagAttr = grain.kind === 'tag' ? ' data-tag="' + esc(grain.value) + '"' : '';
+      return '<li class="grain grain-' + grain.kind + '">' +
+        '<button type="button" class="grain-edit" data-edit="' + grain.kind + '" data-value="' + esc(grain.value) + '">' +
+          '<span class="grain-mark" aria-hidden="true"></span>' +
+          '<span class="grain-name">' + name + '</span>' +
+          '<span class="grain-value">' + esc(grainText(grain)) + '</span>' +
+          '<span class="sr-only">（選び直す）</span>' +
+        '</button>' +
+        '<button type="button" class="grain-remove" data-clear="' + grain.kind + '"' + tagAttr + '>' +
+          '<span aria-hidden="true">×</span>' +
+          '<span class="sr-only">' + name + '「' + esc(grain.value) + '」を解除</span>' +
+        '</button>' +
+      '</li>';
+    }).join('');
+
+    el.vesselCount.textContent = grains.length > 0 ? '（' + grains.length + '件）' : '';
+    el.vesselReset.hidden = grains.length === 0;
+    el.vesselEmpty.hidden = grains.length > 0;
+    el.grains.hidden = grains.length === 0;
+  }
+
+  // 房の見出しに残す要約。閉じていても、いまの選択がわかるようにする。
+  function renderBunchSummaries() {
+    var query = state.query.trim();
+    var tags = state.selectedTags;
+    setSummary('query', query !== '' ? '「' + query + '」' : '指定なし', query !== '');
+    setSummary('category', state.category !== '' ? state.category : '指定なし', state.category !== '');
+    setSummary('tag', tags.length > 0
+      ? tags.length + '件選択（' + tags.map(function (t) { return '#' + t; }).join('、') + '）'
+      : '指定なし', tags.length > 0);
+  }
+
+  function setSummary(name, text, active) {
+    var node = document.getElementById(name + '-summary');
+    node.textContent = text;
+    node.classList.toggle('is-set', active);
+  }
+
+  function bunchToggle(name) { return document.getElementById(name + '-toggle'); }
+
+  function setBunch(name, open) {
+    bunchToggle(name).setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.getElementById(name + '-panel').hidden = !open;
+    document.querySelector('[data-bunch="' + name + '"]').classList.toggle('is-open', open);
+  }
+
+  function openBunch(name) {
+    if (bunchToggle(name).getAttribute('aria-expanded') !== 'true') setBunch(name, true);
+  }
+
+  function focusSearch() {
+    openBunch('query');
+    el.search.focus();
   }
 
   function renderList() {
@@ -270,7 +324,8 @@
   function refreshList() {
     renderCategoryFilter();
     renderTagFilter();
-    renderActiveFilters();
+    renderBunchSummaries();
+    renderVessel();
     renderList();
   }
 
@@ -360,7 +415,21 @@
         return;
       }
 
-      // 「絞り込み中」欄の × ／すべて解除、0件時の「絞り込みを解除する」
+      var bunchButton = event.target.closest('.bunch-toggle');
+      if (bunchButton) {
+        var bunch = bunchButton.closest('[data-bunch]').dataset.bunch;
+        setBunch(bunch, bunchButton.getAttribute('aria-expanded') !== 'true');
+        return;
+      }
+
+      // 粒の本体：該当する房を開き、元の選択欄へフォーカスを移す（値は変えない）
+      var editButton = event.target.closest('[data-edit]');
+      if (editButton) {
+        editGrain(editButton.dataset.edit, editButton.dataset.value);
+        return;
+      }
+
+      // 器の粒の × ／すべて解除、0件時の「絞り込みを解除する」
       var clearButton = event.target.closest('[data-clear]');
       if (clearButton) {
         clearFilter(clearButton.dataset.clear, clearButton.dataset.tag);
@@ -388,7 +457,7 @@
       if (event.key === '/' && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         goToList();
-        el.search.focus();
+        focusSearch();
         el.search.select();
         return;
       }
@@ -398,20 +467,57 @@
           goToList();
         } else if (hasActiveFilter()) {
           clearFilter('all');
-          el.search.focus();
+          focusSearch();
         }
       }
     });
   }
 
+  // 粒の選び直し：元の欄を見える状態にしてフォーカスを移す。
+  function editGrain(kind, value) {
+    if (kind === 'query') {
+      focusSearch();
+    } else if (kind === 'category') {
+      openBunch('category');
+      refocus(el.categoryFilter, 'category', value);
+    } else if (kind === 'tag') {
+      openBunch('tag');
+      refocus(el.tagFilter, 'tag', value);
+    }
+  }
+
+  // 解除後にフォーカスを残す。残った粒があればその × へ、最後の粒なら元の欄へ。
+  function focusAfterClear(kind, tag, index, remaining) {
+    var removes = el.grains.querySelectorAll('.grain-remove');
+    if (remaining > 0) {
+      removes[Math.min(index, remaining - 1)].focus();
+    } else if (kind === 'query') {
+      focusSearch();
+    } else if (kind === 'category') {
+      openBunch('category');
+      refocus(el.categoryFilter, 'category', '');
+    } else if (kind === 'tag') {
+      openBunch('tag');
+      refocus(el.tagFilter, 'tag', tag);
+    }
+  }
+
+  // 条件の解除。kind='tag' は指定した1件だけを外し、他のタグ・カテゴリ・キーワードには触れない。
   function clearFilter(kind, tag) {
+    var before = activeGrains();
+    var index = -1;
+    before.forEach(function (grain, i) {
+      if (grain.kind === kind && (kind !== 'tag' || grain.value === tag)) index = i;
+    });
+    var removed = index === -1 ? null : before[index];
+
     if (kind === 'query') {
       state.query = '';
       el.search.value = '';
     } else if (kind === 'category') {
       state.category = '';
     } else if (kind === 'tag' && tag) {
-      toggleTag(tag);
+      if (state.selectedTags.indexOf(tag) !== -1) toggleTag(tag);
     } else if (kind === 'all') {
       state.query = '';
       state.category = '';
@@ -419,6 +525,16 @@
       el.search.value = '';
     }
     refreshList();
+
+    var total = state.entries.length;
+    var shown = hasActiveFilter() ? filtered().length + '件 / 全' + total + '件' : '全' + total + '件';
+    if (kind === 'all') {
+      el.live.textContent = 'すべての条件を解除しました。' + shown + 'を表示しています。';
+      el.vessel.focus();
+    } else if (removed) {
+      el.live.textContent = KIND_NAMES[kind] + '「' + removed.value + '」を解除しました。' + shown + 'を表示しています。';
+      focusAfterClear(kind, tag, index, activeGrains().length);
+    }
   }
 
   // ---------------------------------------------------------------
@@ -520,7 +636,11 @@
       search: document.getElementById('search'),
       categoryFilter: document.getElementById('category-filter'),
       tagFilter: document.getElementById('tag-filter'),
-      activeFilters: document.getElementById('active-filters'),
+      grains: document.getElementById('active-filters'),
+      vessel: document.getElementById('vessel'),
+      vesselCount: document.getElementById('vessel-count'),
+      vesselReset: document.getElementById('vessel-reset'),
+      vesselEmpty: document.getElementById('vessel-empty'),
       count: document.getElementById('count'),
       results: document.getElementById('results'),
       listView: document.getElementById('list-view'),

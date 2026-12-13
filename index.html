@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%2319283f%27/%3E%3Cpath d=%27M4 5h8M4 8h8M4 11h5%27 stroke=%27%23fff%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/miikagan.css">
+<link rel="stylesheet" href="css/umibudo.css">
 <script src="js/view-settings.js"></script>
 </head>
 <body>
@@ -43,34 +44,61 @@
       <section class="chapter filters" aria-labelledby="filters-title">
         <h2 id="filters-title" class="chapter-title">検索条件</h2>
         <div class="filter-fields">
-          <div class="filter-row">
-            <label class="row-label" for="search">キーワード検索</label>
-            <div>
+          <!-- 房：関連する条件をまとめて開閉する。閉じても見出しに要約を残し、選んだ値は消さない -->
+          <div class="bunch is-open" data-bunch="query">
+            <h3 class="bunch-head">
+              <button type="button" id="query-toggle" class="bunch-toggle" aria-expanded="true" aria-controls="query-panel">
+                <span id="query-title" class="bunch-name">キーワード検索</span>
+                <span id="query-summary" class="bunch-summary"></span>
+                <span class="bunch-action" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div id="query-panel" class="bunch-panel">
               <p id="search-hint" class="support-text">
                 タイトル・説明・カテゴリ・タグ・本文を検索します。空白で区切ると、すべてを含むものに絞り込みます。
               </p>
               <input id="search" class="input search-input" type="search" autocomplete="off"
-                     placeholder="例: 議事録　PlantUML　住民" aria-describedby="search-hint">
+                     placeholder="例: 議事録　PlantUML　住民" aria-labelledby="query-title" aria-describedby="search-hint">
             </div>
           </div>
 
-          <div class="filter-row" role="group" aria-labelledby="category-title" aria-describedby="category-hint">
-            <h3 id="category-title" class="row-label">カテゴリ</h3>
-            <div>
+          <div class="bunch is-open" data-bunch="category">
+            <h3 class="bunch-head">
+              <button type="button" id="category-toggle" class="bunch-toggle" aria-expanded="true" aria-controls="category-panel">
+                <span id="category-title" class="bunch-name">カテゴリ</span>
+                <span id="category-summary" class="bunch-summary"></span>
+                <span class="bunch-action" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div id="category-panel" class="bunch-panel" role="group" aria-labelledby="category-title" aria-describedby="category-hint">
               <p id="category-hint" class="support-text">1つ選べます。</p>
               <div id="category-filter" class="chips"></div>
             </div>
           </div>
 
-          <div class="filter-row" role="group" aria-labelledby="tag-title" aria-describedby="tag-hint">
-            <h3 id="tag-title" class="row-label">タグ</h3>
-            <div>
+          <div class="bunch is-open" data-bunch="tag">
+            <h3 class="bunch-head">
+              <button type="button" id="tag-toggle" class="bunch-toggle" aria-expanded="true" aria-controls="tag-panel">
+                <span id="tag-title" class="bunch-name">タグ</span>
+                <span id="tag-summary" class="bunch-summary"></span>
+                <span class="bunch-action" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div id="tag-panel" class="bunch-panel" role="group" aria-labelledby="tag-title" aria-describedby="tag-hint">
               <p id="tag-hint" class="support-text">複数選べます。選ぶほど絞り込まれます。</p>
               <div id="tag-filter" class="chips"></div>
             </div>
           </div>
 
-          <div id="active-filters" class="active-filters" hidden></div>
+          <!-- 器：選んだ条件を「項目名＋値」の粒として集める。粒の本体で選び直し、×で1つだけ解除する -->
+          <div id="vessel" class="vessel" role="group" aria-labelledby="vessel-title" tabindex="-1">
+            <div class="vessel-head">
+              <h3 id="vessel-title" class="vessel-title">選択中の条件<span id="vessel-count" class="vessel-count"></span></h3>
+              <button type="button" id="vessel-reset" class="active-reset" data-clear="all" hidden>すべて解除</button>
+            </div>
+            <ul id="active-filters" class="grains"></ul>
+            <p id="vessel-empty" class="vessel-empty">条件は選ばれていません。</p>
+          </div>
         </div>
       </section>
 

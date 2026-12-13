@@ -131,7 +131,6 @@
 .chip-tag,
 .tag-button,
 .button-quiet,
-.active-item,
 .active-reset,
 .link-button { min-height: var(--tap); }
 
@@ -144,8 +143,7 @@
 .tag { background: var(--mk-white); }
 
 .chip:hover,
-.tag-button:hover,
-.active-item:hover { background: var(--mk-tint); }
+.tag-button:hover { background: var(--mk-tint); }
 
 .chip.is-on,
 .chip.is-on:hover { color: var(--mk-white); }
@@ -176,12 +174,9 @@ html[data-text="large"] { font-size: 125%; }
 /* 拡大時は、中間幅でも一行を複数段にする（識別子＝タイトルを先頭に保つ） */
 @media (max-width: 899px) {
   html[data-text="large"] .chapter,
-  html[data-text="large"] .filter-row,
   html[data-text="large"] .entry { grid-template-columns: minmax(0, 1fr); }
   html[data-text="large"] .chapter { gap: 0; }
   html[data-text="large"] .chapter > .chapter-title { border-right: 0; padding-bottom: var(--s2); }
-  html[data-text="large"] .filter-row { gap: var(--s1); }
-  html[data-text="large"] .row-label,
   html[data-text="large"] .entry-title { border-right: 0; padding-right: 0; }
   html[data-text="large"] .results-header { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--s2); }
   html[data-text="large"] .entry-title { grid-row: auto; margin-bottom: var(--s1); }
@@ -244,7 +239,6 @@ html[data-contrast="high"] .tag,
 html[data-contrast="high"] .input,
 html[data-contrast="high"] .button-secondary,
 html[data-contrast="high"] .button-quiet,
-html[data-contrast="high"] .active-item,
 html[data-contrast="high"] .code-block,
 html[data-contrast="high"] .notice,
 html[data-contrast="high"] .error { border-width: 2px; border-color: var(--mk-text); }

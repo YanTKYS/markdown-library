@@ -1,0 +1,303 @@
+/*
+ * Markdown Library — 海ぶどうの房（検証適用：Issue #18）
+ *
+ * 糸満意匠室「海ぶどうの房」（itoman-umibudo-ui）の規則を、一覧画面の検索条件（index.html）に適用する。
+ * キーワード・カテゴリ・タグを開閉できる「房」にまとめ、選んだ条件を「項目名＋値」の「粒」として「器」に集める。
+ * 粒は1つずつ選び直し・解除でき、元の選択欄・器・検索結果は同じ state から描き直される（js/app.js）。
+ * 糸満意匠室の創作的な解釈であり、糸満市の公式設計や伝統様式の再現ではない。
+ * 規則の出典：https://github.com/YanTKYS/itoman-design/blob/9b2320d7702b140689123e561fed67e75154f45c/skills/itoman-umibudo-ui/SKILL.md
+ * （開発版 0.2.0、MIT License, Copyright (c) 2026 YanTKYS。文章・コードの転用はなく、規則を読んで独自に実装した）
+ *
+ * miikagan.css の後に読み込み、既存のミーカガンの配色（青緑）をそのまま使う。
+ * Skill の基準色（緑）は、既存テーマ維持のため次の対応で置き換えている。
+ *   主色（開いた見出し）→ --mk-primary ／ 若葉色（粒の印・茎線）→ --mk-sub
+ * 文字拡大・高コントラストは miikagan.css の切替に追従する（rem／em と変数だけで書いている）。
+ */
+
+:root {
+  --bd-head: var(--mk-primary);   /* 開いた房の見出し */
+  --bd-stem: var(--mk-sub);       /* 茎線（装飾） */
+  --bd-leaf: var(--mk-sub);       /* 粒の印（装飾） */
+  --bd-indent: 2rem;              /* 茎線を通すための左の余白 */
+  --bd-gap: var(--s4);            /* 房と房の間：24px */
+  --bd-inner: var(--s2);          /* 房の内側：8px */
+  --bd-center: calc(var(--tap) / 2);  /* 見出しの中心（節点の高さ） */
+}
+
+html[data-contrast="high"] {
+  --bd-stem: var(--mk-text);
+  --bd-leaf: var(--mk-primary);
+}
+
+/* ---------- 1. 房：茎線でつながる開閉のまとまり ---------- */
+
+.filter-fields {
+  padding: var(--s3) 0 var(--s4);
+}
+
+.bunch,
+.vessel {
+  position: relative;
+  margin-left: var(--bd-indent);
+}
+
+.bunch { margin-bottom: var(--bd-gap); }
+
+/* 茎線：房の節点から次の節点まで */
+.bunch::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--bd-indent) / -2 - 1px);
+  top: var(--bd-center);
+  bottom: calc(-1 * (var(--bd-gap) + var(--bd-center)));
+  width: 2px;
+  background: var(--bd-stem);
+}
+
+/* 節点：開いた房は塗り、閉じた房は白抜き（色だけでなく、見出しの「開く／閉じる」の文字でも示す） */
+.bunch::after,
+.vessel::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--bd-indent) / -2);
+  top: var(--bd-center);
+  width: 1rem;
+  height: 1rem;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--bd-head);
+  border-radius: 50%;
+  background: var(--mk-white);
+}
+
+.bunch.is-open::after { background: var(--bd-head); }
+
+.bunch-head { margin: 0; }
+
+.bunch-toggle {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s1) var(--s3);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--mk-text);
+  background: var(--mk-white);
+  border: 2px solid var(--bd-head);
+  cursor: pointer;
+}
+
+.bunch-toggle:hover { background: var(--mk-tint); }
+
+.bunch-name { font-weight: 700; }
+
+/* 閉じても残す要約。選んでいるときは太字、指定なしは細字 */
+.bunch-summary {
+  min-width: 0;
+  font-size: var(--fs-small);
+}
+
+.bunch-summary.is-set { font-weight: 700; }
+
+.bunch-action {
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+.bunch-toggle[aria-expanded="true"] .bunch-action::before { content: "▾ 閉じる"; }
+.bunch-toggle[aria-expanded="false"] .bunch-action::before { content: "▸ 開く"; }
+
+/* 開いた見出しは主色の塗り */
+.bunch-toggle[aria-expanded="true"] {
+  color: var(--mk-white);
+  background: var(--bd-head);
+}
+
+.bunch-toggle[aria-expanded="true"]:hover { background: var(--mk-primary-dark); }
+
+.bunch-panel { padding-top: var(--bd-inner); }
+
+/* ---------- 2. 器：選んだ条件を粒として集める ---------- */
+
+.vessel {
+  padding: var(--s2) var(--s3) var(--s3);
+  background: var(--mk-tint);
+  border: 2px solid var(--mk-border);
+  border-radius: 0.25rem 0.25rem 1.5rem 1.5rem;
+}
+
+/* 器は枠線の内側を基準にするため、枠の太さ（2px）の分だけ節点を外へ戻す */
+.vessel::after {
+  left: calc(var(--bd-indent) / -2 - 2px);
+  top: calc(var(--bd-center) - 2px);
+  background: var(--bd-leaf);
+  border-color: var(--bd-head);
+}
+
+.vessel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  min-height: var(--tap);
+}
+
+.vessel-title {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.vessel-count {
+  margin-left: var(--s1);
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+
+.vessel-empty {
+  margin: 0;
+  padding-bottom: var(--s1);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+}
+
+.grains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bd-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 粒：左が「項目名＋値」（選び直し）、右が×（この1つだけを解除） */
+.grain {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: var(--tap);
+  background: var(--mk-white);
+  border: 1px solid var(--mk-border);
+  border-radius: calc(var(--tap) / 2);
+}
+
+.grain-edit,
+.grain-remove {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  color: var(--mk-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.grain-edit {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0 var(--s2);
+  min-width: 0;
+  padding: 0 var(--s2) 0 var(--s3);
+  text-align: left;
+  border-radius: calc(var(--tap) / 2) 0 0 calc(var(--tap) / 2);
+}
+
+.grain-remove {
+  justify-content: center;
+  flex: 0 0 var(--tap);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  border-left: 1px solid var(--mk-line);
+  border-radius: 0 calc(var(--tap) / 2) calc(var(--tap) / 2) 0;
+}
+
+.grain-edit:hover,
+.grain-remove:hover { background: var(--mk-tint); }
+
+/* 粒の印（若葉色の丸） */
+.grain-mark {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--mk-white) 0 14%, var(--bd-leaf) 16%);
+  box-shadow: 0 0 0 1px var(--bd-head);
+}
+
+.grain-name {
+  flex: 0 0 auto;
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+}
+
+.grain-value { min-width: 0; font-weight: 700; }
+
+/* 狭い幅・拡大時は粒を横幅いっぱいに並べ、値が長ければ項目名の下で折り返す */
+@media (max-width: 599px) {
+  .grains { flex-direction: column; align-items: stretch; }
+  .grain-edit { flex: 1 1 auto; }
+}
+
+/* ---------- 3. 狭い幅 ---------- */
+
+@media (max-width: 599px) {
+  :root { --bd-indent: 1.5rem; }
+
+  .bunch-toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name action" "summary summary";
+    padding-block: var(--s2);
+  }
+
+  .bunch-name { grid-area: name; }
+  .bunch-summary { grid-area: summary; }
+  .bunch-action { grid-area: action; }
+
+  .filter-fields { padding-top: var(--s2); }
+}
+
+/* 拡大時は、中間幅でも見出しを2段にして要約の幅を確保する */
+@media (max-width: 899px) {
+  html[data-text="large"] .bunch-toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name action" "summary summary";
+  }
+
+  html[data-text="large"] .bunch-name { grid-area: name; }
+  html[data-text="large"] .bunch-summary { grid-area: summary; }
+  html[data-text="large"] .bunch-action { grid-area: action; }
+  html[data-text="large"] .grains { flex-direction: column; align-items: stretch; }
+  html[data-text="large"] .grain-edit { flex: 1 1 auto; }
+}
+
+/* ---------- 4. 高コントラスト・強制カラー ---------- */
+
+html[data-contrast="high"] .bunch-toggle { border-color: var(--mk-text); }
+html[data-contrast="high"] .bunch-toggle[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--mk-white); }
+html[data-contrast="high"] .bunch::before { width: 3px; left: calc(var(--bd-indent) / -2 - 1.5px); }
+html[data-contrast="high"] .bunch::after,
+html[data-contrast="high"] .vessel::after { border-color: var(--mk-text); }
+html[data-contrast="high"] .bunch.is-open::after { background: var(--mk-text); }
+
+html[data-contrast="high"] .vessel {
+  background: var(--mk-white);
+  border-color: var(--mk-text);
+}
+
+html[data-contrast="high"] .grain { border: 2px solid var(--mk-text); }
+html[data-contrast="high"] .grain-remove { border-left: 2px solid var(--mk-text); }
+html[data-contrast="high"] .grain-name { color: var(--mk-muted); }
+html[data-contrast="high"] .grain-edit:hover,
+html[data-contrast="high"] .grain-remove:hover { background: var(--mk-tint); }
+html[data-contrast="high"] .vessel-empty { color: var(--mk-muted); }
+
+@media (forced-colors: active) {
+  .bunch-toggle[aria-expanded="true"] { outline: 2px solid; outline-offset: -5px; }
+  .bunch::before { background: CanvasText; }
+  .bunch::after, .vessel::after { border-color: CanvasText; }
+  .bunch.is-open::after { background: CanvasText; }
+  .grain-mark { background: CanvasText; }
+}

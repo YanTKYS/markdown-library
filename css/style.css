@@ -448,53 +448,9 @@ a:hover {
   border-right: var(--ot-axis);
 }
 
-.filter-row {
-  display: grid;
-  grid-template-columns: var(--label-width) minmax(0, 1fr);
-  gap: var(--s3);
-  padding: var(--s3) 0;
-  border-bottom: var(--ot-row-line);
-}
-
-.row-label {
-  margin: 0;
-  padding-right: var(--s2);
-  border-right: var(--ot-axis);
-  font-size: var(--fs-base);
-  font-weight: 700;
-}
-
 .search-input { max-width: 36rem; }
 
-.active-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2);
-  margin-top: var(--s3);
-}
-
-.active-label {
-  font-size: var(--fs-small);
-  font-weight: 700;
-}
-
-.active-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 2rem;
-  padding: 0 var(--s2) 0 0.75rem;
-  font: inherit;
-  font-size: var(--fs-small);
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--border);
-  cursor: pointer;
-}
-
-.active-item:hover { border-color: var(--ot-thread); background: var(--surface); }
-.active-x { font-size: var(--fs-lg); line-height: 1; }
+/* 検索条件の房・器は css/umibudo.css（海ぶどうの房） */
 
 .active-reset {
   min-height: 2rem;
@@ -790,11 +746,10 @@ a:hover {
     padding-block: var(--s3);
   }
 
-  .chapter, .filter-row, .entry { grid-template-columns: minmax(0, 1fr); }
+  .chapter, .entry { grid-template-columns: minmax(0, 1fr); }
   .chapter { gap: 0; }
   .chapter > .chapter-title { border-right: 0; padding-bottom: var(--s2); }
-  .filter-row { gap: var(--s1); }
-  .row-label, .entry-title { border-right: 0; padding-right: 0; }
+  .entry-title { border-right: 0; padding-right: 0; }
   .results-header { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--s2); }
   .entry { padding-inline: 0; }
   .entry-title { grid-row: auto; margin-bottom: var(--s1); }
