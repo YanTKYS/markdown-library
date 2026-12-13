@@ -1,0 +1,297 @@
+/*
+ * Markdown Library — ミーカガン（検証適用：Issue #16）
+ *
+ * 糸満意匠室「ミーカガン」（itoman-miikagan-ui）の規則を、一覧・検索・詳細の画面（index.html）に適用する。
+ * 読む人が「文字拡大」と「高コントラスト」を独立に選べる。
+ * 地域資料から着想した糸満意匠室の創作的な解釈であり、糸満市の公式設計や伝統様式の再現ではない。
+ * 規則の出典：https://github.com/YanTKYS/itoman-design/blob/819bbd9ea59f9cebff43eb96f8efb9d92a2c00a9/skills/itoman-miikagan-ui/SKILL.md
+ * （MIT License, Copyright (c) 2026 YanTKYS）
+ *
+ * style.css の後に読み込み、色・書体の変数を上書きする。配置（章｜項目名｜値の軸）は style.css のまま。
+ * 状態は <html> の属性で表す（js/view-settings.js が切り替える）。
+ *   data-text="large"      文字拡大（ルートの文字サイズを相対値で上げる。transform は使わない）
+ *   data-contrast="high"   高コントラスト（文字・輪郭を濃く、罫を太く、網掛けを足す）
+ */
+
+/* ---------- 1. 基準色と書体 ---------- */
+
+:root {
+  /* 基準色：主色 #00636b／本文 #082d39／地色 #e8f7f6／補助色 #4aa8ab */
+  --mk-primary: #00636b;
+  --mk-primary-dark: #004a51;
+  --mk-text: #082d39;
+  --mk-tint: #e8f7f6;
+  --mk-sub: #4aa8ab;
+  --mk-white: #ffffff;
+  --mk-muted: #36565f;      /* 白地 7.9:1 ／地色 7.2:1 */
+  --mk-border: #4d7a83;     /* 操作部品の輪郭。白地 4.7:1 */
+  --mk-line: #b6d6d6;       /* 行の区切り（装飾） */
+  --mk-hatch: transparent;  /* 高コントラスト時だけ網掛けに使う */
+
+  /* style.css（糸の交点）の変数へ割り当てる */
+  --ot-ground: var(--mk-white);       /* 画面の地。主操作の塗りの上の文字にも使われる */
+  --ot-hero: var(--mk-tint);
+  --ot-rail: var(--mk-tint);
+  --ot-header: var(--mk-tint);
+  --ot-input: var(--mk-white);
+  --ot-input-text: var(--mk-text);
+  --ot-text: var(--mk-text);
+  --ot-muted: var(--mk-muted);
+  --ot-thread: var(--mk-sub);         /* 格子帯・交点の印（装飾だけに使う） */
+  --ot-rule: var(--mk-border);
+  --ot-line: var(--mk-line);
+  --ot-cream: var(--mk-primary);      /* 主操作・選択の塗り。上の文字は白 */
+  --ot-lead: var(--mk-tint);
+  --ot-focus: #b34700;                /* フォーカスは選択（青緑）と別の色の輪郭 */
+  --ot-error: #b3261e;
+  --ot-error-line: #b3261e;
+  --ot-font-mincho: var(--ot-font-gothic);  /* ゴシック体の太字に統一 */
+  --ot-line-height: 1.8;
+
+  --accent-dark: var(--mk-primary-dark);
+  --danger-tint: #fdeeec;
+  --paper: var(--mk-white);
+  --paper-muted: var(--mk-muted);
+  --paper-line: var(--mk-line);
+  --paper-code: #f1f9f8;
+}
+
+/* ---------- 2. 画面の枠 ---------- */
+
+/* 白地と青緑の境界：見出し面の下端に主色の帯を引く */
+.site-header {
+  border-bottom: 4px solid var(--mk-primary);
+}
+
+/* 糸の交点の模様画像は濃藍の地用のため、ミーカガンでは使わない */
+.hero-pattern { display: none; }
+
+.site-header-inner { flex-wrap: wrap; }
+
+.site-title { letter-spacing: 0.02em; }
+
+.site-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2) var(--s3);
+}
+
+/* 表示の調整（文字拡大・高コントラスト）。押下状態は塗り・✓印・aria-pressed で示す */
+.view-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.view-settings-label {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s3) 0 var(--s2);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--mk-text);
+  background: var(--mk-white);
+  border: 2px solid var(--mk-primary);
+  cursor: pointer;
+}
+
+/* ✓ の幅を常に確保し、切り替えでボタン幅を動かさない */
+.view-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+}
+
+.view-toggle:hover { background: var(--mk-tint); }
+
+.view-toggle[aria-pressed="true"] {
+  color: var(--mk-white);
+  background: var(--mk-primary);
+}
+
+.view-toggle[aria-pressed="true"]::before { content: "✓"; }
+.view-toggle[aria-pressed="true"]:hover { background: var(--mk-primary-dark); }
+
+/* ---------- 3. 部品の調整 ---------- */
+
+/* 操作対象は高さ 44px（--tap）以上に保つ */
+.chip-category,
+.chip-tag,
+.tag-button,
+.button-quiet,
+.active-item,
+.active-reset,
+.link-button { min-height: var(--tap); }
+
+.back-link { min-height: var(--tap); display: inline-flex; align-items: center; }
+
+.chip-tag,
+.tag-button { padding-inline: 0.75rem; }
+
+.chip,
+.tag { background: var(--mk-white); }
+
+.chip:hover,
+.tag-button:hover,
+.active-item:hover { background: var(--mk-tint); }
+
+.chip.is-on,
+.chip.is-on:hover { color: var(--mk-white); }
+
+/* コピー完了：塗りを薄くし、文言（コピーしました）と輪郭で示す */
+.button.is-done {
+  background: var(--mk-tint);
+  border-color: var(--mk-primary);
+  color: var(--mk-text);
+}
+
+.results-header { border-left: 6px solid var(--mk-primary); }
+
+.entry:hover { background: #f6fbfb; }
+
+.markdown-body { border: 1px solid var(--mk-line); }
+
+.code-block-bar { background: var(--mk-tint); }
+
+.error { color: var(--mk-text); }
+
+/* ---------- 4. 文字拡大 ---------- */
+
+/* ルートの文字サイズを相対値で上げる。端末・ブラウザの文字サイズ設定に掛け合わさる。
+   余白・操作の高さ・値・ラベル・エラーまで rem／em で連動して拡大する */
+html[data-text="large"] { font-size: 125%; }
+
+/* 拡大時は、中間幅でも一行を複数段にする（識別子＝タイトルを先頭に保つ） */
+@media (max-width: 899px) {
+  html[data-text="large"] .chapter,
+  html[data-text="large"] .filter-row,
+  html[data-text="large"] .entry { grid-template-columns: minmax(0, 1fr); }
+  html[data-text="large"] .chapter { gap: 0; }
+  html[data-text="large"] .chapter > .chapter-title { border-right: 0; padding-bottom: var(--s2); }
+  html[data-text="large"] .filter-row { gap: var(--s1); }
+  html[data-text="large"] .row-label,
+  html[data-text="large"] .entry-title { border-right: 0; padding-right: 0; }
+  html[data-text="large"] .results-header { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--s2); }
+  html[data-text="large"] .entry-title { grid-row: auto; margin-bottom: var(--s1); }
+  html[data-text="large"] .entry-meta { grid-column: auto; }
+  html[data-text="large"] .detail-meta-row { flex-direction: column; gap: 0; }
+  html[data-text="large"] .detail-meta dt { border-right: 0; flex-basis: auto; }
+}
+
+/* 狭い幅で拡大したとき：コードの帯は言語名とコピーを折り返せるようにする */
+html[data-text="large"] .code-block-bar { flex-wrap: wrap; }
+html[data-text="large"] .code-copy { min-width: 0; }
+
+@media (max-width: 599px) {
+  html[data-text="large"] .site-tools,
+  html[data-text="large"] .view-settings { justify-content: flex-start; }
+  html[data-text="large"] .detail-actions .button { flex: 1 1 100%; }
+}
+
+/* ---------- 5. 高コントラスト ---------- */
+
+/* 文字と輪郭を濃くし、罫を太く、面の区別に網掛けを足す（色だけに頼らない） */
+html[data-contrast="high"] {
+  --mk-primary: #00474d;
+  --mk-primary-dark: #002d31;
+  --mk-text: #000000;
+  --mk-muted: #102a33;
+  --mk-border: #082d39;
+  --mk-line: #082d39;
+  --mk-hatch: repeating-linear-gradient(135deg, #082d39 0 2px, transparent 2px 6px);
+  --ot-focus: #8a3300;
+  --ot-chapter-rule: 5px double var(--mk-text);
+  --ot-axis: 2px solid var(--mk-text);
+  --ot-row-line: 2px solid var(--mk-line);
+  --ot-focus-ring: 4px solid var(--ot-focus);
+  --paper-code: #ffffff;
+}
+
+html[data-contrast="high"] body { background: var(--mk-white); }
+
+/* 見出し面と画面の境界：網掛けの帯 */
+html[data-contrast="high"] .site-header {
+  position: relative;
+  background: var(--mk-white);
+  border-bottom: 4px solid var(--mk-text);
+  box-shadow: none;
+  padding-bottom: 10px;
+}
+
+html[data-contrast="high"] .site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 10px;
+  background: var(--mk-hatch);
+}
+
+/* 操作部品の輪郭を 2px に */
+html[data-contrast="high"] .chip,
+html[data-contrast="high"] .tag,
+html[data-contrast="high"] .input,
+html[data-contrast="high"] .button-secondary,
+html[data-contrast="high"] .button-quiet,
+html[data-contrast="high"] .active-item,
+html[data-contrast="high"] .code-block,
+html[data-contrast="high"] .notice,
+html[data-contrast="high"] .error { border-width: 2px; border-color: var(--mk-text); }
+
+/* 選択中：塗り＋✓印＋太字に、内側の白線を足して二重の輪郭にする */
+html[data-contrast="high"] .chip.is-on {
+  border-color: var(--mk-text);
+  box-shadow: inset 0 0 0 2px var(--mk-white);
+}
+
+/* 該当 0 件：破線を太く */
+html[data-contrast="high"] .chip.is-empty { border-style: dashed; color: var(--mk-muted); }
+
+/* リンクの下線を太く */
+html[data-contrast="high"] a,
+html[data-contrast="high"] .button-text,
+html[data-contrast="high"] .link-button,
+html[data-contrast="high"] .active-reset { text-decoration-thickness: 2px; }
+
+html[data-contrast="high"] .view-toggle { border-color: var(--mk-text); }
+html[data-contrast="high"] .view-toggle[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--mk-white); }
+
+/* 一覧の見出し行・コードの帯：白地に網掛けの見出し線 */
+html[data-contrast="high"] .results-header {
+  background: var(--mk-white);
+  border: 2px solid var(--mk-text);
+  border-left-width: 10px;
+}
+
+html[data-contrast="high"] .code-block-bar {
+  padding-left: calc(var(--s3) + 8px);
+  background: var(--mk-hatch) left / 8px 100% no-repeat, var(--mk-white);
+  border-bottom: 2px solid var(--mk-text);
+}
+
+html[data-contrast="high"] .markdown-body { border: 2px solid var(--mk-text); }
+
+/* 格子帯：網掛けを濃く */
+html[data-contrast="high"] main.container::before {
+  border-color: var(--mk-text);
+  background: var(--mk-hatch), var(--mk-white);
+}
+
+html[data-contrast="high"] .entry:hover { background: var(--mk-tint); }
+
+/* ---------- 6. 強制カラー（端末の高コントラスト設定） ---------- */
+
+@media (forced-colors: active) {
+  .view-toggle[aria-pressed="true"] { outline: 2px solid; outline-offset: -5px; }
+}
